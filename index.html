@@ -8,7 +8,7 @@
 <form id="f" hidden><h1>Val-Doré</h1><label for="p">Code d’accès</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><label class="k"><input id="r" type="checkbox" checked>Rester connecté sur cet appareil</label><button id="b">Ouvrir</button><p id="m" role="status"></p></form>
 <script>{
 const $=i=>document.getElementById(i),K='val-dore-cle',get=s=>{try{return s.getItem(K)}catch{return null}},put=(s,v)=>{try{v?s.setItem(K,v):s.removeItem(K)}catch{}};
-let data;const load=async()=>data||(data=new Uint8Array(await fetch('jeu.bin').then(r=>{if(!r.ok)throw Error('reseau');return r.arrayBuffer()})));
+let data;const load=async()=>data||(data=new Uint8Array(await fetch('jeu.bin',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('reseau');window.__E=r.headers.get('etag')||r.headers.get('last-modified');return r.arrayBuffer()})));
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),un=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
 const derive=async(t,salt)=>hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},await crypto.subtle.importKey('raw',new TextEncoder().encode(t),'PBKDF2',false,['deriveBits']),256));
 const open_=async raw=>{const d=await load(),k=await crypto.subtle.importKey('raw',un(raw),'AES-GCM',false,['decrypt']),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28)),o=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
